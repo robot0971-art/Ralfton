@@ -1,0 +1,23 @@
+{
+  "name": "nasdaq-research-memo",
+  "version": "0.1.0",
+  "description": "Create informational research memos for a fixed Nasdaq top-50 stock universe using yfinance.",
+  "author": {
+    "name": "Local developer"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Nasdaq Research Memo",
+    "shortDescription": "Build yfinance-backed Nasdaq stock research memos.",
+    "longDescription": "Collects price history, technical indicators, key financial summary fields, and recent news for one ticker from a fixed Nasdaq top-50 universe, then helps Codex draft a concise informational memo with strict guardrails.",
+    "developerName": "Local developer",
+    "category": "Productivity",
+    "capabilities": ["Research", "Finance", "Local Script"],
+    "defaultPrompt": [
+      "Create a Nasdaq research memo for NVDA.",
+      "Check whether MSFT is in the supported universe.",
+      "List supported Nasdaq research tickers."
+    ],
+    "brandColor": "#2563EB"
+  }
+}
