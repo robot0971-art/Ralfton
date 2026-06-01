@@ -9,11 +9,34 @@ from typing import Any
 
 from src.constants import DATA_UNAVAILABLE, MANDATORY_DISCLAIMER
 from src.models import ResearchData
-from src.validation import assert_no_forbidden_terms, redact_forbidden_terms
 
 
 def _line_items(mapping: dict[str, Any]) -> list[str]:
-    return [redact_forbidden_terms(f"- {key}: {value}") for key, value in mapping.items()]
+    return [f"- {key}: {value}" for key, value in mapping.items()]
+
+
+def _display(value: Any) -> str:
+    return str(value).replace("_", " ") if isinstance(value, str) else str(value)
+
+
+def _signal_items(mapping: dict[str, Any]) -> list[str]:
+    return [f"- {key}: {_display(value)}" for key, value in mapping.items()]
+
+
+def _bullet_items(items: list[Any]) -> list[str]:
+    return [f"- {item}" for item in items] if items else [f"- {DATA_UNAVAILABLE}"]
+
+
+def _news_analysis_items(items: list[dict[str, Any]]) -> list[str]:
+    if not items:
+        return [f"- {DATA_UNAVAILABLE}"]
+    return [
+        f"- {item.get('published_at', DATA_UNAVAILABLE)} | "
+        f"{item.get('category', DATA_UNAVAILABLE)} | "
+        f"{item.get('publisher', DATA_UNAVAILABLE)} | "
+        f"{item.get('title', DATA_UNAVAILABLE)}"
+        for item in items
+    ]
 
 
 def render_markdown(data: ResearchData) -> str:
@@ -22,28 +45,49 @@ def render_markdown(data: ResearchData) -> str:
     news_lines = [f"- {DATA_UNAVAILABLE}"]
     if data.news:
         news_lines = [
-            redact_forbidden_terms(f"- {item.published_at} | {item.publisher} | {item.title} | {item.link}")
+            f"- {item.published_at} | {item.publisher} | {item.title} | {item.link}"
             for item in data.news[:5]
         ]
 
     lines = [
-        f"# {data.ticker} \ub9ac\uc11c\uce58 \uba54\ubaa8",
+        f"# {data.ticker} Research Memo",
         "",
-        "Purpose: information summary and risk-checking research assistance.",
+        "Purpose: analyst-style public-data research support.",
         "",
-        "## \uae30\uc5c5/\ud2f0\ucee4 \uc694\uc57d",
+        "## Company Summary",
         f"- Ticker: {data.ticker}",
         f"- Company: {company}",
         f"- Sector: {summary.get('sector', DATA_UNAVAILABLE)}",
         f"- Industry: {summary.get('industry', DATA_UNAVAILABLE)}",
         "",
-        "## \ucd5c\uadfc \uac00\uaca9 \ud750\ub984",
+        "## Analyst Snapshot",
+        *_line_items(data.analyst_summary),
+        "",
+        "## Signal Dashboard",
+        *_signal_items(data.analyst_sections.get("signals", {})),
+        "",
+        "## Investment Thesis",
+        *_bullet_items(data.analyst_sections.get("investment_thesis", [])),
+        "",
+        "## Thesis Context",
+        *_bullet_items(data.analyst_sections.get("thesis_context", [])),
+        "",
+        "## Key Debate",
+        *_bullet_items(data.analyst_sections.get("key_debate", [])),
+        "",
+        "## Valuation Context",
+        *_bullet_items(data.analyst_sections.get("valuation_context", [])),
+        "",
+        "## Price Action",
         *_line_items(data.price),
         "",
-        "## \uae30\uc220\uc801 \uc9c0\ud45c \uc694\uc57d",
+        "## Technical Setup",
+        *_bullet_items(data.analyst_sections.get("technical_setup", [])),
+        "",
+        "## Technical Indicators",
         *_line_items(data.technicals),
         "",
-        "## \ud575\uc2ec \uc7ac\ubb34 \uc694\uc57d",
+        "## Financial Summary",
         *_line_items(
             {
                 "market_cap": summary.get("market_cap", DATA_UNAVAILABLE),
@@ -55,26 +99,36 @@ def render_markdown(data: ResearchData) -> str:
             }
         ),
         "",
-        "## \ucd5c\uadfc \ub274\uc2a4 \uc694\uc57d",
+        "## Recent News",
         *news_lines,
         "",
-        "## \uc8fc\uc694 \ub9ac\uc2a4\ud06c",
-        "- Data freshness depends on yfinance availability and source coverage.",
-        "- Technical indicators are backward-looking and can change quickly.",
-        "- Financial fields may be delayed, incomplete, or unavailable.",
+        "## News Materiality",
+        *_news_analysis_items(data.analyst_sections.get("news_analysis", [])),
         "",
-        "## \ud655\uc778\ud574\uc57c \ud560 \ucd94\uac00 \uc9c8\ubb38",
-        "- What business events explain the recent price and volume pattern?",
-        "- Are reported margins and revenue growth consistent across filings?",
-        "- Which news items are material versus routine market commentary?",
+        "## Catalysts",
+        *_bullet_items(data.analyst_sections.get("catalysts", [])),
         "",
-        "## \uba74\ucc45 \ubb38\uad6c",
+        "## Upside Factors",
+        *_bullet_items(data.analyst_sections.get("upside_factors", [])),
+        "",
+        "## Downside Factors",
+        *_bullet_items(data.analyst_sections.get("downside_factors", [])),
+        "",
+        "## Risk Matrix",
+        *_bullet_items(data.analyst_sections.get("risk_matrix", [])),
+        "",
+        "## Data Quality",
+        *_line_items(data.analyst_sections.get("data_quality", {})),
+        "",
+        "## Follow-Up Diligence",
+        *_bullet_items(data.analyst_sections.get("follow_up_diligence", [])),
+        "",
+        "## Disclaimer",
         MANDATORY_DISCLAIMER,
     ]
     if data.warnings:
-        lines.extend(["", "## Data Warnings", *[redact_forbidden_terms(f"- {warning}") for warning in data.warnings]])
+        lines.extend(["", "## Data Warnings", *[f"- {warning}" for warning in data.warnings]])
     markdown = "\n".join(lines) + "\n"
-    assert_no_forbidden_terms(markdown.replace(MANDATORY_DISCLAIMER, ""))
     return markdown
 
 

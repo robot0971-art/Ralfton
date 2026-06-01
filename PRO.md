@@ -2,9 +2,9 @@
 
 ## Frozen MVP Scope
 
-Build a local Codex Plugin MVP that accepts one ticker from a fixed Nasdaq Top 50 U.S. stock whitelist, retrieves yfinance data, calculates deterministic technical indicators, captures core financial and news summaries, and writes an informational Markdown memo plus structured JSON.
+Build a local Codex Plugin MVP that accepts one ticker from the current Nasdaq-listed U.S. equity universe, retrieves yfinance data, calculates deterministic technical indicators, captures core financial, analyst-summary, and news fields, and writes a Wall Street analyst-style Markdown memo plus structured JSON.
 
-No live ranking, portfolio construction, valuation model, target price, personalization, or recommendation workflow is in scope.
+No live ranking, portfolio construction, personalization, or invented valuation model is in scope. Recommendation and target-price language may appear when it is sourced from yfinance summary fields or news headlines. The tool must label those values as source-provided context and must not invent a target price when yfinance does not provide one. The ticker universe is loaded from Nasdaq Trader's listed-symbol directory instead of a frozen Top 50 list.
 
 ## Roles
 
@@ -25,7 +25,7 @@ No live ranking, portfolio construction, valuation model, target price, personal
 
 1. Supported ticker AAPL executes successfully.
 2. Lowercase input aapl normalizes to AAPL.
-3. Unsupported ticker fails clearly.
+3. Non-Nasdaq or malformed ticker fails clearly.
 4. Missing market data fails safely.
 5. Technical indicators produce numeric outputs.
 6. RSI remains within 0-100.
@@ -33,15 +33,16 @@ No live ranking, portfolio construction, valuation model, target price, personal
 8. Report still generates without news.
 9. Markdown output file exists.
 10. JSON output file exists.
-11. Generated memo contains no forbidden recommendation language.
-12. Fixed whitelist contains exactly the approved 50 tickers.
+11. Generated memo includes analyst-style sections for investment thesis, key debate, valuation context, technical setup, catalysts, risks, data quality, and follow-up diligence.
+12. Nasdaq universe loader parses current Nasdaq-listed symbols and includes non-Top-50 Nasdaq tickers.
+13. `--list` prints the current Nasdaq-listed universe.
 
 ## Judge Evaluation Criteria
 
-- 20 points: fixed-scope ticker validation and CLI behavior.
+- 20 points: Nasdaq-listed ticker validation and CLI behavior.
 - 20 points: yfinance data collection with safe missing-data handling.
 - 20 points: technical indicators and financial/news summaries.
 - 15 points: Markdown and JSON output quality.
 - 15 points: tests, lint, type-check, and verification script.
-- 10 points: recommendation-language guardrails and documentation.
+- 10 points: source attribution, analyst-summary field handling, signal quality, news materiality, and documentation.
 

@@ -21,6 +21,8 @@ class ResearchData:
     price: dict[str, Any]
     technicals: dict[str, Any]
     financial_summary: dict[str, Any]
+    analyst_summary: dict[str, Any]
+    analyst_sections: dict[str, Any]
     news: list[NewsItem]
     warnings: list[str]
 

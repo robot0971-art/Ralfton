@@ -7,6 +7,7 @@ from typing import Any, cast
 
 import yfinance as yf
 
+from src.analysis import build_analyst_sections
 from src.constants import DATA_UNAVAILABLE
 from src.indicators import calculate_technicals, clean_value, pct_change
 from src.models import NewsItem, ResearchData
@@ -22,6 +23,15 @@ SUMMARY_FIELDS = {
     "shortName": "company_name",
     "sector": "sector",
     "industry": "industry",
+}
+
+ANALYST_FIELDS = {
+    "targetMeanPrice": "target_mean_price",
+    "targetHighPrice": "target_high_price",
+    "targetLowPrice": "target_low_price",
+    "recommendationKey": "recommendation_key",
+    "recommendationMean": "recommendation_mean",
+    "numberOfAnalystOpinions": "number_of_analyst_opinions",
 }
 
 
@@ -109,20 +119,29 @@ def collect_research_data(ticker: str, period: str = "1y") -> ResearchData:
         output_key: unavailable(info.get(input_key))
         for input_key, output_key in SUMMARY_FIELDS.items()
     }
+    analyst_summary = {
+        output_key: unavailable(info.get(input_key))
+        for input_key, output_key in ANALYST_FIELDS.items()
+    }
+
+    price = {
+        "latest_date": history.index[-1].date().isoformat(),
+        "latest_close": unavailable(latest_close),
+        "previous_close": unavailable(previous_close),
+        "one_day_change_pct": unavailable(pct_change(latest_close, previous_close)),
+        "period_change_pct": unavailable(pct_change(latest_close, first_close)),
+        "volume": unavailable(latest_volume),
+    }
+    technicals = {key: unavailable(value) for key, value in calculate_technicals(history).items()}
 
     return ResearchData(
         ticker=normalized,
         as_of=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        price={
-            "latest_date": history.index[-1].date().isoformat(),
-            "latest_close": unavailable(latest_close),
-            "previous_close": unavailable(previous_close),
-            "one_day_change_pct": unavailable(pct_change(latest_close, previous_close)),
-            "period_change_pct": unavailable(pct_change(latest_close, first_close)),
-            "volume": unavailable(latest_volume),
-        },
-        technicals={key: unavailable(value) for key, value in calculate_technicals(history).items()},
+        price=price,
+        technicals=technicals,
         financial_summary=financial_summary,
+        analyst_summary=analyst_summary,
+        analyst_sections=build_analyst_sections(price, technicals, financial_summary, analyst_summary, news),
         news=news,
         warnings=warnings,
     )
